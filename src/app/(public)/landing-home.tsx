@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { CalendarRange, Loader2, LogIn, MapPin, UserPlus } from "lucide-react"
 import { splitTitle } from "@/lib/title-utils"
-import PWAInstall from "@/components/pwa-install"
 
 export default function LandingHome() {
   const router = useRouter()
@@ -151,8 +150,6 @@ export default function LandingHome() {
           </Link>
         </div>
       </footer>
-
-      <PWAInstall />
     </div>
   )
 }

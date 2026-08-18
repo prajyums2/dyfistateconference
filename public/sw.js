@@ -1,17 +1,21 @@
-const CACHE = "sabha-box-v1"
-const PRECACHE = ["/", "/login", "/dashboard", "/offline"]
+const CACHE = "dyfi-conf-v2"
+const PRECACHE = ["/", "/login", "/dashboard", "/offline", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.json"]
 
-self.addEventListener("install", (event: any) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
   )
 })
 
-self.addEventListener("activate", (event: any) => {
-  event.waitUntil(clients.claim())
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    ).then(() => clients.claim())
+  )
 })
 
-self.addEventListener("fetch", (event: any) => {
+self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url)
 
   // HTML pages: network first, fallback to cache
