@@ -1,26 +1,231 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Brand Red - from DYFI logo */
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fee2e2;
+  --color-brand-200: #fecaca;
+  --color-brand-300: #fca5a5;
+  --color-brand-400: #f87171;
+  --color-brand-500: #ef4444;
+  --color-brand-600: #dc2626;
+  --color-brand-700: #b91c1c;
+  --color-brand-800: #991b1b;
+  --color-brand-900: #7f1d1d;
+  --color-brand-950: #450a0a;
+
+  /* Aesthetic Dark Grey (not true black) */
+  --color-charcoal-50: #fafafa;
+  --color-charcoal-100: #f4f4f5;
+  --color-charcoal-200: #e4e4e7;
+  --color-charcoal-300: #d4d4d8;
+  --color-charcoal-400: #a1a1aa;
+  --color-charcoal-500: #71717a;
+  --color-charcoal-600: #52525b;
+  --color-charcoal-700: #3f3f46;
+  --color-charcoal-800: #27272a;
+  --color-charcoal-900: #18181b;
+  --color-charcoal-950: #09090b;
+
+  /* White */
+  --color-paper-50: #ffffff;
+  --color-paper-100: #fefefe;
+  --color-paper-200: #fdfdfd;
+
+  /* Radical Momentum — high-contrast political brand */
+  --color-momentum-red: #e62e2e;
+  --color-momentum-red-dark: #b91c1c;
+  --color-momentum-charcoal: #222222;
+  --color-momentum-canvas: #121212;
+  --color-momentum-ink: #0e0e0e;
+  --color-momentum-line: #3a3a3a;
+
+  /* DYFI Light Conference — Material-ized light tokens */
+  --color-surface: #ffffff;
+  --color-surface-dim: #f3f3f3;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-low: #f8f8f8;
+  --color-surface-container: #f3f3f3;
+  --color-surface-container-high: #ececec;
+  --color-surface-container-highest: #e4e4e4;
+  --color-on-surface: #18181b;
+  --color-on-surface-variant: #52525b;
+  --color-outline: #d4d4d8;
+  --color-outline-variant: #e4e4e7;
+  --color-surface-tint: #e62e2e;
+  --color-primary: #e62e2e;
+  --color-primary-dark: #cc2727;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ffe0dd;
+  --color-on-primary-container: #5f0808;
+  --color-primary-fixed-dim: #ffb4ac;
+  --color-secondary-container: #e4e4e7;
+  --color-on-secondary-container: #44444c;
+  --color-tertiary: #18181b;
+  --color-on-tertiary: #ffffff;
+  --color-error: #dc2626;
+  --color-error-container: #fecaca;
+  --color-on-error-container: #7f1d1d;
+
+  --shadow-soft: 0px 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-nav: 0 -2px 10px rgba(0, 0, 0, 0.05);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-paper-50 text-charcoal-900 antialiased dark:bg-charcoal-950 dark:text-paper-50;
+    font-family: "Inter", system-ui, sans-serif;
+    font-feature-settings: "liga" 1, "clig" 1;
+  }
+  * {
+    @apply border-charcoal-200 dark:border-charcoal-800;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Malayalam font classes */
+.font-rachana {
+  font-family: "Rachana", "Noto Sans Malayalam", "Kartika", sans-serif;
+}
+.font-manjari {
+  font-family: "Manjari", "Noto Sans Malayalam", "Kartika", sans-serif;
+}
+.font-keraleeyam {
+  font-family: "Keraleeyam", "Noto Sans Malayalam", "Kartika", sans-serif;
+}
+.font-dyuthi {
+  font-family: "Dyuthi", "Noto Sans Malayalam", "Kartika", sans-serif;
+}
+
+/* Preferred Malayalam stack (Kartika first) used across the site */
+.malayalam,
+.font-malayalam {
+  font-family: "Kartika", "Kalari", "Nirmala UI", "Noto Sans Malayalam", "Mangal", sans-serif;
+}
+.font-malayalam-display {
+  font-family: "Kartika", "Noto Sans Malayalam", "Nirmala UI", sans-serif;
+  letter-spacing: 0.01em;
+}
+.font-malayalam-ui {
+  font-family: "Kartika", "Nirmala UI", "Noto Sans Malayalam", sans-serif;
+}
+
+/* Radical Momentum display face — Montserrat Black for headlines */
+.font-momentum {
+  font-family: "Montserrat", var(--font-montserrat), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.font-momentum-caps {
+  font-family: "Montserrat", var(--font-montserrat), system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Custom utility classes using theme colors */
+.bg-brand-50 { background: var(--color-brand-50) !important; }
+.bg-brand-100 { background: var(--color-brand-100) !important; }
+.bg-brand-200 { background: var(--color-brand-200) !important; }
+.bg-brand-300 { background: var(--color-brand-300) !important; }
+.bg-brand-400 { background: var(--color-brand-400) !important; }
+.bg-brand-500 { background: var(--color-brand-500) !important; }
+.bg-brand-600 { background: var(--color-brand-600) !important; }
+.bg-brand-700 { background: var(--color-brand-700) !important; }
+.bg-brand-800 { background: var(--color-brand-800) !important; }
+.bg-brand-900 { background: var(--color-brand-900) !important; }
+.bg-brand-950 { background: var(--color-brand-950) !important; }
+
+.bg-charcoal-50 { background: var(--color-charcoal-50) !important; }
+.bg-charcoal-100 { background: var(--color-charcoal-100) !important; }
+.bg-charcoal-200 { background: var(--color-charcoal-200) !important; }
+.bg-charcoal-300 { background: var(--color-charcoal-300) !important; }
+.bg-charcoal-400 { background: var(--color-charcoal-400) !important; }
+.bg-charcoal-500 { background: var(--color-charcoal-500) !important; }
+.bg-charcoal-600 { background: var(--color-charcoal-600) !important; }
+.bg-charcoal-700 { background: var(--color-charcoal-700) !important; }
+.bg-charcoal-800 { background: var(--color-charcoal-800) !important; }
+.bg-charcoal-900 { background: var(--color-charcoal-900) !important; }
+.bg-charcoal-950 { background: var(--color-charcoal-950) !important; }
+
+.bg-paper-50 { background: var(--color-paper-50) !important; }
+.bg-paper-100 { background: var(--color-paper-100) !important; }
+.bg-paper-200 { background: var(--color-paper-200) !important; }
+
+/* Gradient backgrounds */
+.bg-gradient-to-r-brand { background: linear-gradient(to right, var(--color-brand-500), var(--color-brand-600)) !important; }
+.bg-gradient-to-r-charcoal { background: linear-gradient(to right, var(--color-charcoal-900), var(--color-charcoal-800)) !important; }
+.bg-gradient-to-r-hero { background: linear-gradient(135deg, var(--color-brand-600), var(--color-charcoal-900)) !important; }
+
+.text-brand-50 { color: var(--color-brand-50) !important; }
+.text-brand-100 { color: var(--color-brand-100) !important; }
+.text-brand-200 { color: var(--color-brand-200) !important; }
+.text-brand-300 { color: var(--color-brand-300) !important; }
+.text-brand-400 { color: var(--color-brand-400) !important; }
+.text-brand-500 { color: var(--color-brand-500) !important; }
+.text-brand-600 { color: var(--color-brand-600) !important; }
+.text-brand-700 { color: var(--color-brand-700) !important; }
+.text-brand-800 { color: var(--color-brand-800) !important; }
+.text-brand-900 { color: var(--color-brand-900) !important; }
+.text-brand-950 { color: var(--color-brand-950) !important; }
+
+.text-charcoal-50 { color: var(--color-charcoal-50) !important; }
+.text-charcoal-100 { color: var(--color-charcoal-100) !important; }
+.text-charcoal-200 { color: var(--color-charcoal-200) !important; }
+.text-charcoal-300 { color: var(--color-charcoal-300) !important; }
+.text-charcoal-400 { color: var(--color-charcoal-400) !important; }
+.text-charcoal-500 { color: var(--color-charcoal-500) !important; }
+.text-charcoal-600 { color: var(--color-charcoal-600) !important; }
+.text-charcoal-700 { color: var(--color-charcoal-700) !important; }
+.text-charcoal-800 { color: var(--color-charcoal-800) !important; }
+.text-charcoal-900 { color: var(--color-charcoal-900) !important; }
+.text-charcoal-950 { color: var(--color-charcoal-950) !important; }
+
+.text-paper-50 { color: var(--color-paper-50) !important; }
+.text-paper-100 { color: var(--color-paper-100) !important; }
+.text-paper-200 { color: var(--color-paper-200) !important; }
+
+/* Shadow utilities */
+.shadow-brand { box-shadow: 0 4px 6px -1px rgb(var(--color-brand-500) / 0.15), 0 2px 4px -2px rgb(var(--color-brand-500) / 0.1) !important; }
+.shadow-charcoal { box-shadow: 0 4px 6px -1px rgb(var(--color-charcoal-900) / 0.15), 0 2px 4px -2px rgb(var(--color-charcoal-900) / 0.1) !important; }
+.shadow-glow-brand { box-shadow: 0 0 30px -10px rgb(var(--color-brand-500) / 0.4) !important; }
+.shadow-elegant { box-shadow: 0 2px 8px -2px rgb(var(--color-charcoal-900) / 0.08), 0 8px 24px -8px rgb(var(--color-charcoal-900) / 0.12) !important; }
+
+/* Transition utilities */
+.transition-all { transition-property: all !important; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important; }
+.transition-colors { transition-property: color, background-color, border-color !important; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important; }
+.transition-transform { transition-property: transform !important; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important; }
+
+/* Scrollbar - elegant thin */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-charcoal-300); border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-charcoal-400); }
+.dark ::-webkit-scrollbar-thumb { background: var(--color-charcoal-600); }
+.dark ::-webkit-scrollbar-thumb:hover { background: var(--color-charcoal-500); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Focus visible */
+:focus-visible {
+  @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-paper-50 dark:ring-offset-charcoal-950;
+}
+
+/* Selection */
+::selection {
+  @apply bg-brand-200 text-brand-900 dark:bg-brand-800 dark:text-brand-100;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
