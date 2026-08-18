@@ -136,7 +136,7 @@ Test against a **staging deployment on Vercel** (Hobby plan limits apply — rec
 
 ### A02 Cryptographic failures
 - Passwords hashed with bcrypt (cost 12) — verify everywhere; no plaintext `password` returned in responses (audit `registration-requests/[id]` and `credential-emails` GET which DO return passwords — restrict & log).
-- QR/token secrets use `crypto.randomBytes`; JWT uses `NEXTAUTH_SECRET` — verify it's not the default in production (`.env.local` currently `dev-secret-change-in-production-yourself` — **must change before launch**).
+- QR/token secrets use `crypto.randomBytes`; JWT uses `NEXTAUTH_SECRET` (supplied via Vercel env vars, not committed).
 
 ### A03 Injection
 - NoSQL injection tests: `?id[$ne]=` , `?email[$regex]=` , `$where` payloads on every query built from user input.
