@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import { connectDB } from "@/lib/db/mongoose"
-import { Conference } from "@/lib/db/models/Conference"
 import { Committee } from "@/lib/db/models/Committee"
+import { getActiveConference } from "@/lib/active-conference"
 import RegisterForm from "./register-form"
 import Link from "next/link"
 
@@ -10,16 +10,8 @@ export const metadata = { title: "Register — DYFI Conference" }
 export default async function RegisterPage() {
   await connectDB()
 
-  // Single-conference app: target the active conference that allows public registration
-  const conference = await Conference.findOne({
-    $or: [
-      { slug: "dyfi-16th-kerala-state-conference" },
-      { "settings.allowPublicRegistration": true },
-    ],
-    status: { $in: ["upcoming", "live"] },
-  })
-    .sort({ createdAt: -1 })
-    .lean()
+  // Single-active conference: target whichever conference is currently active.
+  const conference = await getActiveConference()
 
   if (!conference) notFound()
 
@@ -59,10 +51,19 @@ export default async function RegisterPage() {
           </p>
         </div>
 
-        <RegisterForm
-          conferenceId={conference._id.toString()}
-          committees={committees.map((c) => ({ _id: c._id.toString(), name: c.name }))}
-        />
+        {conference.settings?.allowPublicRegistration ? (
+          <RegisterForm
+            conferenceId={conference._id.toString()}
+            committees={committees.map((c) => ({ _id: c._id.toString(), name: c.name }))}
+          />
+        ) : (
+          <div className="rounded-2xl border border-outline-variant bg-surface shadow-soft p-8 text-center">
+            <p className="font-momentum text-base font-extrabold text-tertiary">Registration is currently closed</p>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Delegate registration is by invitation only. Please contact your district committee for credentials.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   )

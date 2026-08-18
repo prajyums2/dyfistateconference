@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
@@ -13,8 +12,8 @@ interface Committee {
 
 interface RegistrationItem {
   _id: string
-  delegate?: { name: string; email: string; phone: string; organization: string }
-  committee?: { name: string; level: string }
+  delegate?: { _id?: string; name: string; email: string; phone: string; organization: string; designation?: string }
+  committee?: { _id?: string; name: string; level: string }
   status: string
   createdAt: string
 }
@@ -23,8 +22,9 @@ interface PageProps {
   params: Promise<{ id: string }>
 }
 
+const STATUS_OPTIONS = ["pending", "approved", "checked_in"]
+
 export default function DelegatesPage({ params }: PageProps) {
-  const router = useRouter()
   const [id, setId] = useState("")
   const [conference, setConference] = useState<any>(null)
   const [registrations, setRegistrations] = useState<RegistrationItem[]>([])
@@ -39,6 +39,18 @@ export default function DelegatesPage({ params }: PageProps) {
   const [isCustom, setIsCustom] = useState(false)
   const [customName, setCustomNameState] = useState("")
   const [customLevel, setCustomLevel] = useState("")
+
+  const [editing, setEditing] = useState<string | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    organization: "",
+    designation: "",
+    committeeId: "",
+    status: "approved",
+  })
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -62,6 +74,26 @@ export default function DelegatesPage({ params }: PageProps) {
   }
 
   useEffect(() => { loadData() }, [id])
+
+  function startEdit(reg: RegistrationItem) {
+    setEditing(reg._id)
+    setConfirmDelete(null)
+    setError("")
+    setEditForm({
+      name: reg.delegate?.name || "",
+      email: reg.delegate?.email || "",
+      phone: reg.delegate?.phone || "",
+      organization: reg.delegate?.organization || "",
+      designation: reg.delegate?.designation || "",
+      committeeId: reg.committee?._id || "",
+      status: reg.status,
+    })
+  }
+
+  function cancelEdit() {
+    setEditing(null)
+    setError("")
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -123,6 +155,54 @@ export default function DelegatesPage({ params }: PageProps) {
     setName(""); setEmail(""); setPhone(""); setOrganization("")
     setCommitteeId(""); setIsCustom(false); setCustomNameState(""); setCustomLevel("")
     setShowForm(false)
+    loadData()
+  }
+
+  async function handleEditSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editing) return
+    setError("")
+    setSuccess("")
+    setSaving(true)
+    const res = await fetch(`/api/registration/${editing}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: editForm.name.trim(),
+        email: editForm.email.trim().toLowerCase(),
+        phone: editForm.phone.trim(),
+        organization: editForm.organization.trim(),
+        designation: editForm.designation.trim(),
+        committeeId: editForm.committeeId || undefined,
+        status: editForm.status,
+      }),
+    })
+    setSaving(false)
+    if (!res.ok) {
+      const data = await res.json()
+      setError(data.error || "Failed to update delegate")
+      return
+    }
+    setSuccess("Delegate updated successfully!")
+    setEditing(null)
+    loadData()
+  }
+
+  async function handleDelete() {
+    if (!confirmDelete) return
+    setError("")
+    setSuccess("")
+    setSaving(true)
+    const res = await fetch(`/api/registration/${confirmDelete}`, { method: "DELETE" })
+    setSaving(false)
+    if (!res.ok) {
+      const data = await res.json()
+      setError(data.error || "Failed to delete delegate")
+      setConfirmDelete(null)
+      return
+    }
+    setSuccess("Delegate removed successfully!")
+    setConfirmDelete(null)
     loadData()
   }
 
@@ -239,28 +319,100 @@ export default function DelegatesPage({ params }: PageProps) {
                 <th className="text-left px-4 py-3 font-medium text-neutral-600 dark:text-neutral-400">Email</th>
                 <th className="text-left px-4 py-3 font-medium text-neutral-600 dark:text-neutral-400">Committee</th>
                 <th className="text-left px-4 py-3 font-medium text-neutral-600 dark:text-neutral-400">Status</th>
+                <th className="text-right px-4 py-3 font-medium text-neutral-600 dark:text-neutral-400">Actions</th>
               </tr>
             </thead>
             <tbody>
               {registrations.length === 0 ? (
-                <tr><td colSpan={4} className="px-4 py-8 text-center text-neutral-500">No registrations yet.</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-neutral-500">No registrations yet.</td></tr>
               ) : (
                 registrations.map((reg) => (
                   <tr key={reg._id} className="border-b dark:border-neutral-800">
-                    <td className="px-4 py-3 font-medium text-neutral-900 dark:text-white">{reg.delegate?.name || "—"}</td>
-                    <td className="px-4 py-3 text-neutral-500">{reg.delegate?.email || "—"}</td>
-                    <td className="px-4 py-3 text-neutral-500">{reg.committee?.name || "—"}</td>
-                    <td className="px-4 py-3">
-                      <span className={`text-xs rounded-full px-2 py-0.5 ${
-                        reg.status === "checked_in"
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                          : reg.status === "approved"
-                          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
-                          : "bg-neutral-100 text-neutral-500"
-                      }`}>
-                        {reg.status.replace("_", " ")}
-                      </span>
-                    </td>
+                    {editing === reg._id ? (
+                      <td colSpan={5} className="px-4 py-3 bg-amber-50/40 dark:bg-neutral-800/40">
+                        <form onSubmit={handleEditSave} className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Name</label>
+                            <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Email</label>
+                            <input value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} type="email"
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Phone</label>
+                            <input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Organization</label>
+                            <input value={editForm.organization} onChange={(e) => setEditForm({ ...editForm, organization: e.target.value })}
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Designation</label>
+                            <input value={editForm.designation} onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Committee</label>
+                            <select value={editForm.committeeId} onChange={(e) => setEditForm({ ...editForm, committeeId: e.target.value })}
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">
+                              {committees.map((c) => (
+                                <option key={c._id} value={c._id}>{c.name} ({c.level})</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-neutral-600 mb-1 dark:text-neutral-400">Status</label>
+                            <select value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">
+                              {STATUS_OPTIONS.map((s) => (
+                                <option key={s} value={s}>{s.replace("_", " ")}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="col-span-2 flex justify-end gap-2 pt-1">
+                            <Button type="button" variant="outline" size="sm" onClick={cancelEdit}>Cancel</Button>
+                            <Button type="submit" size="sm" disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
+                          </div>
+                        </form>
+                      </td>
+                    ) : (
+                      <>
+                        <td className="px-4 py-3 font-medium text-neutral-900 dark:text-white">{reg.delegate?.name || "—"}</td>
+                        <td className="px-4 py-3 text-neutral-500">{reg.delegate?.email || "—"}</td>
+                        <td className="px-4 py-3 text-neutral-500">{reg.committee?.name || "—"}</td>
+                        <td className="px-4 py-3">
+                          <span className={`text-xs rounded-full px-2 py-0.5 ${
+                            reg.status === "checked_in"
+                              ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                              : reg.status === "approved"
+                              ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                              : "bg-neutral-100 text-neutral-500"
+                          }`}>
+                            {reg.status.replace("_", " ")}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button type="button" size="sm" variant="outline" onClick={() => startEdit(reg)}>Edit</Button>
+                            {confirmDelete === reg._id ? (
+                              <span className="flex items-center gap-2">
+                                <Button type="button" size="sm" variant="destructive" onClick={handleDelete} disabled={saving}>
+                                  {saving ? "..." : "Confirm"}
+                                </Button>
+                                <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+                              </span>
+                            ) : (
+                              <Button type="button" size="sm" variant="ghost" className="text-red-600 hover:text-red-700" onClick={() => setConfirmDelete(reg._id)}>Delete</Button>
+                            )}
+                          </div>
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))
               )}

@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db/mongoose"
 import { Conference } from "@/lib/db/models/Conference"
 import { requireRole, requireConferenceAdmin, requireSuperAdmin } from "@/lib/api-helpers"
 import { geocodeAddress } from "@/lib/geocode"
+import { demoteOtherConferences } from "@/lib/active-conference"
 import crypto from "crypto"
 
 function generateAccessCode(): string {
@@ -69,10 +70,7 @@ export async function PUT(
   // upcoming/live may be active. Every other non-completed conference is
   // flipped back to draft so delegates never see two active conferences.
   if (conference.status === "live" || conference.status === "upcoming") {
-    await Conference.updateMany(
-      { _id: { $ne: id }, status: { $nin: ["completed"] } },
-      { $set: { status: "draft" } }
-    )
+    await demoteOtherConferences(id)
   }
 
   return NextResponse.json(conference)

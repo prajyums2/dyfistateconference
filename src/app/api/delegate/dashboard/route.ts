@@ -19,7 +19,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 })
 
   const registration = await Registration.findOne({ delegate: session.user.id })
-    .populate("conference", "title slug venue status")
+    .populate("conference", "title slug venue status startDate endDate")
     .populate("committee", "name")
     .sort({ createdAt: -1 })
     .lean()
@@ -36,6 +36,8 @@ export async function GET() {
         conferenceName: "",
         conferenceSlug: "",
         conferenceId: "",
+        conferenceStartDate: "",
+        conferenceEndDate: "",
         unreadNoticesCount: 0,
       },
     })
@@ -80,6 +82,8 @@ export async function GET() {
       conferenceName: conference.title,
       conferenceSlug: conference.slug,
       conferenceId: String(conference._id),
+      conferenceStartDate: conference.startDate,
+      conferenceEndDate: conference.endDate,
       unreadNoticesCount: 0,
     },
   })

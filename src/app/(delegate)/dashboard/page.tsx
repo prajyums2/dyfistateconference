@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { signOut } from "next-auth/react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useConferenceSSE } from "@/lib/use-conference-sse"
+import { splitTitle } from "@/lib/title-utils"
 import {
   FileText,
   MapPin,
@@ -35,6 +36,8 @@ interface DelegateProfile {
   conferenceName: string
   conferenceSlug: string
   conferenceId: string
+  conferenceStartDate?: string
+  conferenceEndDate?: string
   unreadNoticesCount?: number
 }
 
@@ -166,6 +169,21 @@ export default function DelegateDashboard() {
   const isPending = profile?.credentialStatus === "pending"
   const needsCredentials = profile?.credentialStatus === "not_started" || profile?.credentialStatus === "rejected"
 
+  const [heroFirst, heroRest] = splitTitle(profile?.conferenceName || "DYFI Conference")
+
+  const heroDates = profile?.conferenceStartDate && profile?.conferenceEndDate
+    ? (() => {
+        const s = new Date(profile.conferenceStartDate)
+        const e = new Date(profile.conferenceEndDate)
+        const sd = s.getDate()
+        const ed = e.getDate()
+        if (s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear()) {
+          return `${s.toLocaleDateString("en-IN", { month: "long" })} ${sd} · ${ed} · ${e.getFullYear()}`
+        }
+        return `${s.toLocaleDateString("en-IN", { month: "long", day: "numeric" })} · ${e.toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}`
+      })()
+    : "Dates to be announced"
+
   return (
     <div className="min-h-screen bg-surface-dim text-on-surface pb-28">
       {/* Top Bar Header */}
@@ -216,12 +234,12 @@ export default function DelegateDashboard() {
         {/* Hero */}
         <section className="flex flex-col items-center text-center mt-2">
           <h1 className="font-momentum leading-none flex flex-col">
-            <span className="text-primary text-[32px] font-black tracking-tight">16TH DYFI</span>
-            <span className="text-tertiary text-[28px] font-extrabold mt-1 tracking-tight">STATE CONFERENCE</span>
+            <span className="text-primary text-[32px] font-black tracking-tight">{heroFirst.toUpperCase()}</span>
+            <span className="text-tertiary text-[28px] font-extrabold mt-1 tracking-tight">{(heroRest || "CONFERENCE").toUpperCase()}</span>
           </h1>
           <div className="w-12 h-1 bg-primary rounded-full mt-4 mb-3" />
           <span className="font-momentum text-xs font-bold uppercase tracking-[0.08em] text-on-surface-variant">
-            August 19 · 20 · 21
+            {heroDates}
           </span>
         </section>
 
@@ -480,7 +498,7 @@ export default function DelegateDashboard() {
 
                 <div className="w-full flex items-center justify-between pt-4 border-t border-outline-variant/60">
                   <p className="text-left text-[10px] font-medium text-on-surface-variant uppercase leading-tight max-w-[60%]">
-                    {profile?.conferenceName || "DYFI 16th Kerala State Conference"}
+                    {profile?.conferenceName || "DYFI Conference"}
                   </p>
                   <div className="flex items-center gap-1 bg-[#f0fdf4] border border-[#bbf7d0] px-2 py-1 rounded-full shadow-sm">
                     <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />

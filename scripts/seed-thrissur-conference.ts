@@ -102,6 +102,13 @@ async function seed() {
   const conferenceId = conferenceResult.insertedId
   console.log("✓ Conference created: DYFI 16th Kerala State Conference (Thrissur, Aug 19-22 2026)\n")
 
+  // Single-active enforcement: demote every other non-completed conference to draft.
+  await db.collection("conferences").updateMany(
+    { _id: { $ne: conferenceId }, status: { $nin: ["completed"] } },
+    { $set: { status: "draft" } }
+  )
+  console.log("✓ Other conferences demoted to draft (single active conference enforced)\n")
+
   // ─── District delegation shells (start fresh — no pre-created delegates) ──
   // Delegates register via the public form, get approved by the Registration
   // Committee, and their account is created at approval time.

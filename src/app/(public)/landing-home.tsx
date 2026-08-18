@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { CalendarRange, Loader2, LogIn, MapPin, UserPlus } from "lucide-react"
+import { splitTitle } from "@/lib/title-utils"
 import PWAInstall from "@/components/pwa-install"
 
 export default function LandingHome() {
@@ -40,13 +41,15 @@ export default function LandingHome() {
     )
   }
 
-  const venue = conference?.venue || "Thrissur, Kerala"
+  const venue = conference?.venue || "Venue to be announced"
   const startLabel = conference?.startDate
     ? new Date(conference.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-    : "Aug 19"
+    : "Dates to be announced"
   const endLabel = conference?.endDate
     ? new Date(conference.endDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
-    : "Aug 22, 2026"
+    : ""
+  const title = conference?.title || "DYFI Conference"
+  const [heroFirst, heroRest] = splitTitle(title)
 
   return (
     <div className="min-h-screen bg-surface-dim text-on-surface flex flex-col relative">
@@ -73,7 +76,7 @@ export default function LandingHome() {
                 <p className="font-momentum text-sm font-extrabold text-tertiary leading-tight tracking-wide">
                   DYFI <span className="text-primary">Conference</span>
                 </p>
-                <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">16th Kerala State Conference</p>
+                <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">{title}</p>
               </div>
             </Link>
           </div>
@@ -93,18 +96,21 @@ export default function LandingHome() {
             <div className="relative z-10 w-full flex flex-col items-center justify-center py-14 px-6 text-center">
               <img
                 src="/images/conference-logo.png"
-                alt="DYFI 16th Kerala State Conference logo"
+                alt={`${title} logo`}
                 className="w-40 sm:w-52 object-contain rounded-xl mb-5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] ring-1 ring-white/40"
               />
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary mb-2">Kerala State Conference</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary mb-2">
+                {conference?.level ? `${conference.level} Conference` : "State Conference"}
+              </p>
               <h1 className="font-momentum text-3xl sm:text-4xl font-black leading-[1.05] tracking-tight">
-                <span className="text-primary">16TH DYFI</span>{" "}
-                <span className="text-tertiary">CONFERENCE</span>
+                <span className="text-primary">{heroFirst.toUpperCase()}</span>{" "}
+                <span className="text-tertiary">{heroRest?.toUpperCase() || "CONFERENCE"}</span>
               </h1>
               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-[13px] font-medium text-on-surface-variant justify-center">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarRange className="w-3.5 h-3.5 text-primary" />
-                  {startLabel} – {endLabel}
+                  {startLabel}
+                  {endLabel ? ` – ${endLabel}` : ""}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-primary" />
@@ -138,7 +144,7 @@ export default function LandingHome() {
       <footer className="border-t border-outline-variant bg-surface mt-auto">
         <div className="mx-auto max-w-3xl px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <p className="text-xs uppercase tracking-widest text-on-surface-variant">
-            DYFI 16th Kerala State Conference · Thrissur 2026
+            {title} · {venue}
           </p>
           <Link href="/login" className="text-xs font-bold text-primary hover:text-primary-dark">
             Already registered? Sign in

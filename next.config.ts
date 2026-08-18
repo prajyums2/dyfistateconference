@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  allowedDevOrigins: ["https://dyfikeralam.vercel.app/"]
 }
 
 export default nextConfig

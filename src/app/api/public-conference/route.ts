@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server"
 import { connectDB } from "@/lib/db/mongoose"
-import { Conference } from "@/lib/db/models/Conference"
+import { getActiveConference } from "@/lib/active-conference"
 
 // Public metadata for the single active conference (no auth required).
 export async function GET() {
   await connectDB()
-  const conference = await Conference.findOne({
-    status: { $in: ["upcoming", "live"] },
+  const conference = await getActiveConference()
+  const select = (c: any) => ({
+    title: c.title,
+    slug: c.slug,
+    venue: c.venue,
+    startDate: c.startDate,
+    endDate: c.endDate,
+    status: c.status,
+    level: c.level,
+    settings: c.settings,
   })
-    .sort({ createdAt: -1 })
-    .select("title venue startDate endDate status settings slug")
-    .lean()
-  return NextResponse.json({ conference })
+  return NextResponse.json({ conference: conference ? select(conference) : null })
 }

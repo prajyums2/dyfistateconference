@@ -1,8 +1,12 @@
 import { notFound } from "next/navigation"
 import { connectDB } from "@/lib/db/mongoose"
 import { Conference } from "@/lib/db/models/Conference"
+import { Registration } from "@/lib/db/models/Registration"
+import { splitTitle } from "@/lib/title-utils"
 import Link from "next/link"
 import { ChevronLeft, MapPin, CalendarRange, Globe2, ArrowRight } from "lucide-react"
+
+export const dynamic = "force-dynamic"
 
 export default async function ConferencePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -14,6 +18,9 @@ export default async function ConferencePage({ params }: { params: Promise<{ slu
   const start = new Date(conference.startDate)
   const end = new Date(conference.endDate)
   const dateRange = `${start.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} – ${end.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+
+  const delegateCount = await Registration.countDocuments({ conference: conference._id })
+  const [heroFirst, heroRest] = splitTitle(conference.title)
 
   return (
     <div className="min-h-screen bg-surface-dim text-on-surface flex flex-col">
@@ -29,11 +36,11 @@ export default async function ConferencePage({ params }: { params: Promise<{ slu
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-12">
         <div className="text-center mb-10">
           <span className="inline-flex items-center rounded-full bg-primary-container px-3 py-1 text-xs font-bold uppercase tracking-widest text-on-primary-container mb-5">
-            ● Upcoming
+            ● {conference.status}
           </span>
           <h1 className="font-momentum leading-[1.04] tracking-tight">
-            <span className="block text-4xl sm:text-5xl font-black text-primary">16TH DYFI</span>
-            <span className="block text-3xl sm:text-4xl font-extrabold text-tertiary mt-2">KERALA STATE CONFERENCE</span>
+            <span className="block text-4xl sm:text-5xl font-black text-primary">{heroFirst.toUpperCase()}</span>
+            <span className="block text-3xl sm:text-4xl font-extrabold text-tertiary mt-2">{heroRest.toUpperCase()}</span>
           </h1>
           <div className="w-14 h-1 bg-primary rounded-full mx-auto mt-6 mb-5" />
           <p className="text-base text-on-surface-variant">{conference.title}</p>
@@ -49,8 +56,8 @@ export default async function ConferencePage({ params }: { params: Promise<{ slu
           <div className="grid grid-cols-2 gap-y-5 gap-x-4">
             <InfoCell icon={MapPin} label="Venue" value={conference.venue} />
             <InfoCell icon={CalendarRange} label="Dates" value={dateRange} />
-            <InfoCell icon={EncircledCount} label="Delegates" value="280" />
-            <InfoCell icon={Globe2} label="Level" value="State Wide" capitalize />
+            <InfoCell icon={EncircledCount} label="Delegates" value={String(delegateCount)} />
+            <InfoCell icon={Globe2} label="Level" value={conference.level} capitalize />
           </div>
         </div>
 
